@@ -21,6 +21,8 @@ import {
   toFileUrl,
   isLocalSource,
 } from "./gitLoader"
+// @ts-ignore
+import { packageManager } from "../../cli/constants"
 
 const MINIMUM_QUARTZ_VERSION = "4.5.0"
 
@@ -424,7 +426,7 @@ async function resolveSinglePlugin(
         plugin: null,
         error: {
           plugin: packageName,
-          message: `Plugin package not found. Run 'npm install ${packageName}' to install it.`,
+          message: `Plugin package not found. Run '${packageManager} install ${packageName}' to install it.`,
           type: "not-found",
         },
       }

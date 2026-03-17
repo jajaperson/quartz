@@ -2,6 +2,7 @@ import { styleText } from "util"
 import { execSync, spawnSync } from "child_process"
 import fs from "fs"
 import path from "path"
+import { packageManager } from "./constants"
 
 export async function handlePluginInstall(packageNames) {
   console.log(`\n${styleText(["bgGreen", "black"], " Quartz Plugin Manager ")}\n`)
@@ -15,7 +16,7 @@ export async function handlePluginInstall(packageNames) {
   console.log(`Installing ${packageNames.length} plugin(s)...`)
 
   const npmArgs = ["install", ...packageNames]
-  const result = spawnSync("npm", npmArgs, { stdio: "inherit" })
+  const result = spawnSync(packageManager, npmArgs, { stdio: "inherit" })
 
   if (result.status !== 0) {
     console.log(styleText("red", "Failed to install plugins"))
@@ -76,7 +77,7 @@ export async function handlePluginSearch(query) {
   console.log(styleText("grey", "(This may take a moment)\n"))
 
   try {
-    const result = execSync(`npm search ${searchQuery} --json`, { encoding: "utf-8" })
+    const result = execSync(`${packageManager} search ${searchQuery} --json`, { encoding: "utf-8" })
     const packages = JSON.parse(result)
 
     const quartzPlugins = packages.filter(
@@ -118,7 +119,7 @@ export async function handlePluginUninstall(packageNames) {
   console.log(`Uninstalling ${packageNames.length} plugin(s)...`)
 
   const npmArgs = ["uninstall", ...packageNames]
-  const result = spawnSync("npm", npmArgs, { stdio: "inherit" })
+  const result = spawnSync(packageManager, npmArgs, { stdio: "inherit" })
 
   if (result.status !== 0) {
     console.log(styleText("red", "Failed to uninstall plugins"))

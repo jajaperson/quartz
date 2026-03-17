@@ -48,6 +48,7 @@ import {
   fp,
   cacheFile,
   cwd,
+  packageManager,
 } from "./constants.js"
 
 /**
@@ -72,6 +73,7 @@ export async function handleCreate(argv) {
   const sourceDirectory = argv.source
   let template = argv.template?.toLowerCase()
   let baseUrl = argv.baseUrl
+  let packageManager = argv.packageManager?.toLowerCase()
 
   // If all cmd arguments were provided, check if they're valid
   if (setupStrategy && linkResolutionStrategy) {
@@ -95,30 +97,28 @@ export async function handleCreate(argv) {
           ),
         )
         process.exit(1)
-      } else {
-        if (!fs.existsSync(sourceDirectory)) {
-          outro(
-            styleText(
-              "red",
-              `Input directory to copy/symlink 'content' from not found ('${styleText(
-                "yellow",
-                sourceDirectory,
-              )}', invalid argument "${styleText("yellow", `-${CreateArgv.source.alias[0]}`)})`,
-            ),
-          )
-          process.exit(1)
-        } else if (!fs.lstatSync(sourceDirectory).isDirectory()) {
-          outro(
-            styleText(
-              "red",
-              `Source directory to copy/symlink 'content' from is not a directory (found file at '${styleText(
-                "yellow",
-                sourceDirectory,
-              )}', invalid argument ${styleText("yellow", `-${CreateArgv.source.alias[0]}`)}")`,
-            ),
-          )
-          process.exit(1)
-        }
+      } else if (!fs.existsSync(sourceDirectory)) {
+        outro(
+          styleText(
+            "red",
+            `Input directory to copy/symlink 'content' from not found ('${styleText(
+              "yellow",
+              sourceDirectory,
+            )}', invalid argument "${styleText("yellow", `-${CreateArgv.source.alias[0]}`)})`,
+          ),
+        )
+        process.exit(1)
+      } else if (!fs.lstatSync(sourceDirectory).isDirectory()) {
+        outro(
+          styleText(
+            "red",
+            `Source directory to copy/symlink 'content' from is not a directory (found file at '${styleText(
+              "yellow",
+              sourceDirectory,
+            )}', invalid argument ${styleText("yellow", `-${CreateArgv.source.alias[0]}`)}")`,
+          ),
+        )
+        process.exit(1)
       }
     }
   }
@@ -431,7 +431,7 @@ export async function handleBuild(argv) {
     clientRefresh()
   }
 
-  let clientRefresh = () => {}
+  let clientRefresh = () => { }
   if (argv.serve) {
     const connections = []
     clientRefresh = () => connections.forEach((conn) => conn.send("rebuild"))
@@ -494,7 +494,7 @@ export async function handleBuild(argv) {
         })
         console.log(
           styleText("yellow", "[302]") +
-            styleText("grey", ` ${argv.baseDir}${req.url} -> ${newFp}`),
+          styleText("grey", ` ${argv.baseDir}${req.url} -> ${newFp}`),
         )
         res.end()
       }
@@ -661,7 +661,7 @@ export async function handleUpgrade(argv) {
     opts.shell = true
   }
 
-  const res = spawnSync("npm", ["i"], opts)
+  const res = spawnSync(packageManager, ["i"], opts)
   if (res.status === 0) {
     console.log(styleText("green", "Dependencies updated!"))
   } else {
